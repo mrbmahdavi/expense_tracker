@@ -1,34 +1,39 @@
 print("********")
 print("Welcome to the ULTIMATE expense tracker")
-print("You are using expense tracker V 2.2")
+print("You are using expense tracker V 3.1")
 print("********")
+
 expenses = []
 valid_inputs = ['1', '2', '3','4', '5', '6', '7', '8']
+
 
 def calculate_sum_and_num_of_expenses(expenses):
     sum_of_expenses = 0
     for dic in expenses:
-        sum_of_expenses += dic['price'] * dic['amount']
+        sum_of_expenses += dic['Price'] * dic['Amount']
     num_of_expenses = len(expenses)
     return sum_of_expenses, num_of_expenses
 
-def argmax(a_list_of_numbers):
-    max = 0
-    argmax = None
+def my_argmax(a_list_of_numbers):
+    max_0 = 0
+    argmax_0 = None
     for index, number in enumerate(a_list_of_numbers):
-        if max < number:
-            max = number
-            argmax = index
-    return argmax
+        if max_0 < number:
+            max_0 = number
+            argmax_0 = index
+    return argmax_0
 
 def add_new_expense():
+    """
+    Adds new expense to the list of expenses.
+    """
     new_expense = {}
     try:
         new_category = input("Where did you spend the money?: ")
         if not new_category.replace(" ", "").isalpha():
             raise ValueError
         new_price = float(input("How much did you spend?(per item): "))
-        if new_price < 0:
+        if new_price <= 0:
             raise ValueError 
         new_amount = int(input("How many did you buy?: "))
         if new_amount < 0:
@@ -42,7 +47,7 @@ def add_new_expense():
         expenses.append(new_expense)
         print('New Expence added!')
 
-def show_previous_expences():
+def show_previous_expences(expenses):
     if expenses:
         print("Previous Expences:")
         print()
@@ -51,7 +56,7 @@ def show_previous_expences():
     else:
         print("You don't have any expenses yet!")
 
-def see_the_stats():
+def see_the_stats(expenses):
     if expenses:
         sum_of_expenses_without_amount = 0
         max_expense = 0
@@ -74,12 +79,12 @@ def see_the_stats():
         print(f"1. The sum of expenses are: {round(sum_of_expenses, 3)}.")
         print(f"2. The number of the expenses are: {num_of_expenses}.")
         print(f"3. The average of expenses are: {sum_of_expenses_without_amount / num_of_expenses}.")
-        print(f"4. The max expense is {expenses[argmax(prices)]}.")
-        print(f"5. The min expense is {min_expense}.")
+        print(f"4. The most expensive item is {expenses[my_argmax(prices)]}.")
+        print(f"5. The Cheapest item is {min_expense}.")
     else:
         print("You don't have any expenses yet!")
 
-def set_a_max_budget():
+def set_a_max_budget(expenses):
     try:
         new_budget = float(input("What is your current budget?: "))
         sum_of_expenses, _ = calculate_sum_and_num_of_expenses(expenses)
@@ -94,7 +99,7 @@ def set_a_max_budget():
     except ValueError:
         print("Enter valid budget number!")
 
-def delete_an_expense(expenses = expenses):
+def delete_an_expense(expenses):
     if expenses:
         all_categories = []
         for dic in expenses:
@@ -115,7 +120,7 @@ def delete_an_expense(expenses = expenses):
     else:
         print("You don't have any expenses to delete! Add an expense first!")
 
-def see_categorized_sum():
+def see_categorized_sum(expenses):
     all_categories = []
     for dic in expenses:
         for key, value in dic.items():
@@ -136,7 +141,7 @@ def see_categorized_sum():
         for i, dic in enumerate(expenses):
             for key, value in dic.items():
                 if value == categ:
-                    sum_of_categ += expenses[i]['Price'] 
+                    sum_of_categ += (expenses[i]['Price'] * expenses[i]["Amount"])
         the_last_dic[categ] = sum_of_categ
     the_last_dic_2 = {}
     for categ in categories_with_one:
@@ -153,7 +158,7 @@ def see_categorized_sum():
         print('The categories with one expense and the sum of their expenses:')
         print(the_last_dic_2)
 
-def export_expenses_as_txt_file():
+def export_expenses_as_txt_file(expenses):
     if expenses:
         user_input_1 = input('What do you want to name your file?: ')
         try:
@@ -168,10 +173,8 @@ def export_expenses_as_txt_file():
         print("You don't have any expenses yet!")
 
 
-# *****************************
-# ******* The Main Loop *******
-# *****************************
-while True:
+
+def main_user_loop():
     print("What do you want to do?\n 1. Add a new Expense\n 2. See previous expenses\n 3. See the stats\n 4. exit\n 5. Set a max budget\n 6. Delete an expense\n 7. See categorized sum\n 8. Export expenses to a text file")
     user_input = input("What's on your mind? (1/2/3/4/5/6/7/8): ")
     
@@ -179,7 +182,8 @@ while True:
         print('Enter valid input!')
     
     elif user_input == '4':
-        break
+        pass
+        # break
     elif user_input == '1':
         add_new_expense()
     elif user_input == '2':
@@ -196,3 +200,108 @@ while True:
         export_expenses_as_txt_file()
 
 
+admin_valid_inputs = ['1','2','3','4','5','6','7']
+all_people = {
+    "user_1": "123456",
+    "user_2": 'qwerty',
+    "admin": 'admin'
+}
+
+def see_all_users(all_people = all_people):
+    print('These are all the valid usernames:')
+    usernames = [i for i in all_people.keys()]
+    print(usernames)
+    return usernames
+
+def add_regular_user():
+    admin_add_user_username = input('Add new username: ')
+    if admin_add_user_username in all_people.keys():
+        print('Username already exists!')
+    else:
+        admin_add_user_password = input(f'Add password for username "{admin_add_user_username}": ')
+        if len(admin_add_user_password) < 5:
+            print("Password length too short! Min length = 5")
+            add_regular_user()
+        else:
+            all_people[admin_add_user_username] = admin_add_user_password
+
+def remove_regular_user(all_people = all_people):
+    all_of_the_users = see_all_users(all_people= all_people)
+    for i, user in enumerate(all_of_the_users, start = 1):
+        print(f"User No. {i}: {user}")
+    try:
+        admin_input_remove = int(input(f'Which user do you want to remove? (enter number between 1 and {i}): '))
+        true_index = admin_input_remove - 1
+        the_username_to_be_removed = all_of_the_users[true_index]
+        all_people.pop(the_username_to_be_removed)
+    except:
+        print('Please enter valid user number.')
+        remove_regular_user()
+    else:
+        print(f'User with the username "{the_username_to_be_removed}" removed.')
+
+def change_username_password(all_people = all_people):
+    print(f"These are all the people in the security database:")
+    for username, password in all_people.items():
+        print(f"Username: {username}, Password: {password}")
+    all_of_the_users = see_all_users(all_people)
+    admin_input_change = input("Enter username you want to change pascode for: ")
+    if admin_input_change not in all_of_the_users:
+        print('Please enter valid username')
+        change_username_password()
+    else:
+        print(f'The pascode for username "{admin_input_change}" is now: {all_people[admin_input_change]}')
+        admin_new_password = input('Enter new password: ')
+        if len(admin_new_password) < 5:
+            print("Password length too short! Min length = 5")
+            change_username_password()
+        else:
+            admin_new_password_2 = input('Re-enter password: ')
+            if admin_new_password == admin_new_password_2:
+                all_people[admin_input_change] = admin_new_password_2
+                print('Password successfuly changed!')
+            else:
+                print("'The passwords don't match!'")
+                change_username_password()
+
+def main_admin_loop():
+    print("A list of the commands:\n 1. Add regular users\n 2. Remove regular users\n 4. exit\n 5. See all users\n 6. Change users username/password\n 7. export all usernames and passwords as text file")
+    admin_input = input('What do you want to do?: ')
+    if admin_input not in admin_valid_inputs:
+        print('Please enter valid input')
+    elif admin_input == '5':
+        see_all_users()
+    elif admin_input == '1':
+        add_regular_user()
+    elif admin_input == '2':
+        remove_regular_user()
+    elif admin_input == '6':
+        change_username_password()
+
+
+# *****************************
+# ******* The Main Loop *******
+# *****************************
+
+while True:
+    user_input_security_username = input('Enter username: ')
+    if user_input_security_username == 'exit':
+        break
+    elif user_input_security_username.lower() not in all_people.keys():
+        print('please enter valid username.')
+    else:
+        n = 0
+        user_input_security_password = input('Enter password: ')
+        if user_input_security_password == all_people[user_input_security_username]:
+            print('You are logged in successfuly!')
+            print(f"Welcome {user_input_security_username}!")
+            if user_input_security_username.lower() == 'admin':
+                main_admin_loop()
+            else:
+                main_user_loop()
+        else:
+            print('wrong password!')
+            print(f"No of failed attempts: {n}")
+            n += 1
+
+        
