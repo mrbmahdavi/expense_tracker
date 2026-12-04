@@ -1,13 +1,17 @@
 print("********")
 print("Welcome to the ULTIMATE expense tracker")
-print("You are using expense tracker V 3.1")
+print("You are using expense tracker V 3.2")
 print("********")
+
+#################################################
+#### Functions and loops concerning the user ####
+#################################################
 
 expenses = []
 valid_inputs = ['1', '2', '3','4', '5', '6', '7', '8']
 
 
-def calculate_sum_and_num_of_expenses(expenses):
+def calculate_sum_and_num_of_expenses(expenses = expenses):
     sum_of_expenses = 0
     for dic in expenses:
         sum_of_expenses += dic['Price'] * dic['Amount']
@@ -47,7 +51,7 @@ def add_new_expense():
         expenses.append(new_expense)
         print('New Expence added!')
 
-def show_previous_expences(expenses):
+def show_previous_expences(expenses = expenses):
     if expenses:
         print("Previous Expences:")
         print()
@@ -56,7 +60,7 @@ def show_previous_expences(expenses):
     else:
         print("You don't have any expenses yet!")
 
-def see_the_stats(expenses):
+def see_the_stats(expenses = expenses):
     if expenses:
         sum_of_expenses_without_amount = 0
         max_expense = 0
@@ -84,7 +88,7 @@ def see_the_stats(expenses):
     else:
         print("You don't have any expenses yet!")
 
-def set_a_max_budget(expenses):
+def set_a_max_budget(expenses = expenses):
     try:
         new_budget = float(input("What is your current budget?: "))
         sum_of_expenses, _ = calculate_sum_and_num_of_expenses(expenses)
@@ -99,7 +103,7 @@ def set_a_max_budget(expenses):
     except ValueError:
         print("Enter valid budget number!")
 
-def delete_an_expense(expenses):
+def delete_an_expense(expenses = expenses):
     if expenses:
         all_categories = []
         for dic in expenses:
@@ -120,7 +124,7 @@ def delete_an_expense(expenses):
     else:
         print("You don't have any expenses to delete! Add an expense first!")
 
-def see_categorized_sum(expenses):
+def see_categorized_sum(expenses = expenses):
     all_categories = []
     for dic in expenses:
         for key, value in dic.items():
@@ -158,7 +162,8 @@ def see_categorized_sum(expenses):
         print('The categories with one expense and the sum of their expenses:')
         print(the_last_dic_2)
 
-def export_expenses_as_txt_file(expenses):
+
+def export_expenses_as_txt_file(expenses = expenses):
     if expenses:
         user_input_1 = input('What do you want to name your file?: ')
         try:
@@ -174,7 +179,7 @@ def export_expenses_as_txt_file(expenses):
 
 
 
-def main_user_loop():
+def main_user_loop(expenses = expenses):
     print("What do you want to do?\n 1. Add a new Expense\n 2. See previous expenses\n 3. See the stats\n 4. exit\n 5. Set a max budget\n 6. Delete an expense\n 7. See categorized sum\n 8. Export expenses to a text file")
     user_input = input("What's on your mind? (1/2/3/4/5/6/7/8): ")
     
@@ -182,8 +187,9 @@ def main_user_loop():
         print('Enter valid input!')
     
     elif user_input == '4':
-        pass
-        # break
+        global a
+        a = False
+        return a
     elif user_input == '1':
         add_new_expense()
     elif user_input == '2':
@@ -198,6 +204,10 @@ def main_user_loop():
         see_categorized_sum()
     elif user_input == '8':
         export_expenses_as_txt_file()
+
+##############################################
+#### Functions and loops concerning admin ####
+##############################################
 
 
 admin_valid_inputs = ['1','2','3','4','5','6','7']
@@ -264,9 +274,42 @@ def change_username_password(all_people = all_people):
                 print("'The passwords don't match!'")
                 change_username_password()
 
+def dic_to_list_for_export(dic = all_people):
+    """
+    Created this function to help the export_all_usernames_and_passwords function.
+    The csv writer needs the data in this format:
+    data = [
+        ["turtle", "weapon"],
+        ['Leonardo', "sword"]
+    ]
+    And this function creates this.
+    """
+    initial_list = [['Username', 'Password']]
+    for key, value in dic.items():
+        initial_list.append([key, value])
+    return initial_list
+
+def export_all_usernames_and_passwords(all_people = all_people):
+    admin_input_export = input("Enter file name to be saved: ")
+    try:
+        import csv
+        with open(f'{admin_input_export}.csv', 'w', encoding='utf-8', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerows(dic_to_list_for_export(all_people))
+    except:
+        print('export failed!')
+    else:
+        import os
+        print(f'file saved to {os.getcwd()}')
+
+
 def main_admin_loop():
     print("A list of the commands:\n 1. Add regular users\n 2. Remove regular users\n 4. exit\n 5. See all users\n 6. Change users username/password\n 7. export all usernames and passwords as text file")
     admin_input = input('What do you want to do?: ')
+    if admin_input == '4':
+        global a
+        a = False
+        return a 
     if admin_input not in admin_valid_inputs:
         print('Please enter valid input')
     elif admin_input == '5':
@@ -277,11 +320,33 @@ def main_admin_loop():
         remove_regular_user()
     elif admin_input == '6':
         change_username_password()
+    elif admin_input == '7':
+        export_all_usernames_and_passwords()
 
 
-# *****************************
-# ******* The Main Loop *******
-# *****************************
+#################################################
+#### Functions and loops concerning security ####
+#################################################
+
+def create_number_of_false_tries(all_people):
+    """
+    to create a initial dictionary and give all the usernames a 0 number. 0 is the number of tries failed
+    for login.
+    We create this to keep track of the number of attemps people do to log in.
+    """
+    number_of_false_tries_initial_dic = {}
+    usernames = [i for i in all_people.keys()]
+    
+    for username in usernames:
+        number_of_false_tries_initial_dic[username] = 0
+    
+    return number_of_false_tries_initial_dic
+
+list_of_banned_usernames = []
+
+#######################
+#### The main loop ####
+#######################
 
 while True:
     user_input_security_username = input('Enter username: ')
@@ -290,18 +355,26 @@ while True:
     elif user_input_security_username.lower() not in all_people.keys():
         print('please enter valid username.')
     else:
-        n = 0
-        user_input_security_password = input('Enter password: ')
-        if user_input_security_password == all_people[user_input_security_username]:
-            print('You are logged in successfuly!')
-            print(f"Welcome {user_input_security_username}!")
-            if user_input_security_username.lower() == 'admin':
-                main_admin_loop()
+        a = True
+        number_of_false_tries = create_number_of_false_tries(all_people)
+        while number_of_false_tries[user_input_security_username] < 4 and a == True and user_input_security_username not in list_of_banned_usernames:
+            user_input_security_password = input('Enter password: ')
+            if user_input_security_password == all_people[user_input_security_username]:
+                print('You are logged in successfuly!')
+                print(f"Welcome {user_input_security_username}!")
+                if user_input_security_username.lower() == 'admin':
+                    while a == True:
+                        main_admin_loop()
+                else:
+                    while a == True:
+                        main_user_loop(expenses= expenses)
             else:
-                main_user_loop()
-        else:
-            print('wrong password!')
-            print(f"No of failed attempts: {n}")
-            n += 1
-
+                print('wrong password!')
+                number_of_false_tries[user_input_security_username] += 1
+                print(f"No of failed attempts for username {user_input_security_username}: {number_of_false_tries[user_input_security_username]}")
+        if user_input_security_username in list_of_banned_usernames:
+            print('You are banned!')
+        elif number_of_false_tries[user_input_security_username] >= 4:
+            print("You tried too many times! Please try in 10 minutes") # add time here! the username added to this list should be deleted after 10 minutes
+            list_of_banned_usernames.append(user_input_security_username)
         
