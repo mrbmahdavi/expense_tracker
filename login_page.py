@@ -106,6 +106,6 @@ label = ttk.Label(login_failed_frame, text='Too many tries, try again in 10 seco
 label.pack()
 
 root.bind('<Escape>', exit)
-root.bind('<Return>', login)
+user_pass_frame.bind('<Return>', login)
 
 root.mainloop()
