@@ -33,7 +33,7 @@ def login(event = None):
         else:
             user_pass_frame.pack_forget()
             login_failed_frame.pack()
-            # root.after(10_000, bring_back_everything()) This doesn't work :(
+            # root.after(10_000, bring_back_everything)
 def bring_back_everything():
     login_failed_frame.pack_forget()
     user_pass_frame.pack()
