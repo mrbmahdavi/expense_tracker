@@ -58,7 +58,7 @@ def add_new_expense(event=None):
     except:
         return
     
-def exit():
+def exit(event=None):
     root.destroy()
 ##########################
 ## Header frame widgets ##
