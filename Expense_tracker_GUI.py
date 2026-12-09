@@ -39,11 +39,11 @@ def get_total_sum(expenses = expenses):
 
 def add_new_expense(event=None):
     try:
-        if cat_entry.get() and name_entry.get() and amount_entry.get() and int(amount_entry.get())>=0:
+        if cat_entry.get() and name_entry.get() and amount_entry.get() and float(amount_entry.get())>0:
             new_expense = {}
             new_expense['Category'] = cat_entry.get()
             new_expense['Name'] = name_entry.get()
-            new_expense['Amount'] = int(amount_entry.get())
+            new_expense['Amount'] = float(amount_entry.get())
             global expenses
             expenses.append(new_expense)
             total_label.config(text=f'Total\n\n€{get_total_sum()}')
